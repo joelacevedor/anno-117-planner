@@ -7,9 +7,11 @@ import { InstallCard } from "./Install";
 import { useApp } from "./context";
 import { PageHero, Segmented, UiIcon } from "./parts";
 import { PushToggle } from "./PushToggle";
+import { readTheme, setTheme, type Theme } from "./theme";
 
 /** Ajustes de la app y de la partida. Se abre desde la rueda de la barra superior. */
 export function SettingsScreen() {
+  const [theme, setThemeState] = useState<Theme>(readTheme);
   const { state, rawState, setState, replaceState, island, sync, t, lang, back } = useApp();
   const [backups, setBackups] = useState(() => listBackups());
   const [reset, setReset] = useState<null | { name: string; region: Region; dlcs: string[]; consumption: State["consumption"] }>(null);
@@ -235,6 +237,8 @@ export function SettingsScreen() {
         <div className="card setting">
           <span className="label">{t("language")}</span>
           <Segmented label={t("language")} value={state.lang} onChange={(v) => patch({ lang: v })} options={[["es", "Español"], ["en", "English"]]} />
+          <span className="label">{t("theme")}</span>
+          <Segmented<Theme> label={t("theme")} value={theme} onChange={(v) => { setThemeState(v); setTheme(v); }} options={[["light", t("themeLight")], ["dark", t("themeDark")], ["auto", t("themeAuto")]]} />
           <span className="label">{t("animations")}</span>
           <Segmented label={t("animations")} value={state.motion} onChange={(v) => patch({ motion: v })} options={[["auto", t("animAuto")], ["reduce", t("animReduce")]]} />
         </div>

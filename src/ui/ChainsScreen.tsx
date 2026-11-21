@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { buildings, categoryName, categoryOrder, chainById, chains, regionName, type Category, type Chain } from "../data/catalog";
 import { perFinal } from "../core/plan";
 import { isShort, r1, type ChainRate } from "../core/chainRates";
-import { nice } from "../i18n";
+import { list, nice } from "../i18n";
 import { useApp } from "./context";
 import { ProductIcon } from "./Emblems";
 import { InstallCard } from "./Install";
@@ -92,6 +92,10 @@ export function ChainsScreen({ selected, onSelect }: { selected?: string; onSele
 
       {rates.length > 0 ? (
         <>
+          <div className="dash-pair">
+            <ShortSummary rates={rates} shortN={shortN} />
+            <BuildQueue rates={rates} onOpen={(id) => (onSelect ? onSelect(id) : go({ tab: "chains", chain: id }))} />
+          </div>
           <FilterTabs<Tab> label={t("chainsFilter")} value={tab} onChange={setTab}
             options={[{ v: "all", text: t("filterAll"), n: rates.length }, { v: "short", text: t("filterShort"), n: shortN, tone: "danger" }, { v: "ok", text: t("filterCovered"), n: okN, tone: "ok" }]} />
           <SearchBar id="chain-search" value={q} onChange={setQ} placeholder={t("searchProductPh")} label={t("search")}
@@ -124,6 +128,85 @@ export function ChainsScreen({ selected, onSelect }: { selected?: string; onSele
         <UiIcon name="list" size={18} /> {t("exploreCatalog", { n: mine.length })}
       </button>
     </div>
+  );
+}
+
+/** Resumen de la isla: cuántas cadenas no llegan, cuánto falta construir y la cobertura de todas. */
+function ShortSummary({ rates, shortN }: { rates: ChainRate[]; shortN: number }) {
+  const { t, lang } = useApp();
+  const missing = new Map<string, number>();
+  for (const r of rates) for (const b of r.buildings) if (b.missing > 0) missing.set(b.id, b.missing);
+  const toBuild = [...missing.values()].reduce((a, b) => a + b, 0);
+  const bars = rates.filter((r) => r.state !== "spare").sort((a, b) => a.coverage - b.coverage);
+  const top = 1.25;
+  return (
+    <section className={`sum-card${shortN ? "" : " all-ok"}`} aria-labelledby="sum-t">
+      <div className="sum-head">
+        <h2 id="sum-t">{shortN ? t("sumShortTitle") : t("sumAllOk")}</h2>
+      </div>
+      <div className="sum-body">
+        <div className="sum-figure">
+          <b className="sum-n">{shortN}</b>
+          <span className="sum-of">{t("sumShortOf", { n: rates.length })}</span>
+          <span className={`sum-chip${toBuild ? " warn" : ""}`}>{toBuild ? t(toBuild === 1 ? "sumBuild1" : "sumBuild", { n: toBuild }) : t("sumNone")}</span>
+        </div>
+        {bars.length > 1 && (
+          <div className="sum-chart" role="img" aria-label={t("sumChart")}>
+            <span className="sum-full" style={{ bottom: `${(1 / top) * 100}%` }}><i>{t("sumFull")}</i></span>
+            {bars.map((r) => (
+              <span key={r.chainId} className={`sum-bar ${isShort(r) ? "short" : r.state}`} title={`${chainById[r.chainId].product[lang]} · ${Math.round(r.coverage * 100)} %`}
+                style={{ height: `${Math.max(4, (Math.min(r.coverage, top) / top) * 100)}%` }} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Qué construir: los edificios que faltan en la isla, primero los de cadenas que no llegan. */
+function BuildQueue({ rates, onOpen }: { rates: ChainRate[]; onOpen: (chainId: string) => void }) {
+  const { t, lang, go } = useApp();
+  type Item = { id: string; missing: number; built: number; recommended: number; chains: string[]; short: boolean };
+  const items = new Map<string, Item>();
+  for (const r of rates) for (const b of r.buildings) {
+    if (b.missing <= 0) continue;
+    const it = items.get(b.id) ?? { id: b.id, missing: b.missing, built: b.built, recommended: b.recommended, chains: [], short: false };
+    it.chains.push(r.chainId);
+    it.short ||= isShort(r);
+    items.set(b.id, it);
+  }
+  const all = [...items.values()].sort((a, b) => Number(b.short) - Number(a.short) || b.missing - a.missing);
+  if (!all.length) return null;
+  const shown = all.slice(0, 4);
+  return (
+    <section className="queue-card" aria-labelledby="queue-t">
+      <div className="queue-head">
+        <h2 id="queue-t">{t("queueTitle")} <span className="queue-n">{all.length}</span></h2>
+        <button type="button" className="queue-all" onClick={() => go({ tab: "build" })}>{t("queueAll")} <UiIcon name="chev" size={14} /></button>
+      </div>
+      <ul className="queue-list">
+        {shown.map((it) => {
+          const b = buildings[it.id];
+          return (
+            <li key={it.id}>
+              <button type="button" className={`queue-item${it.short ? " short" : ""}`} onClick={() => onOpen(it.chains[0])}>
+                <ProductIcon product={b.productId} fallback={b.glyph} size={36} />
+                <span className="queue-main">
+                  <b>{b.name[lang]}</b>
+                  <small>{t("queueFor", { list: list(it.chains.map((c) => chainById[c].product[lang]), lang) })}</small>
+                </span>
+                <span className="queue-side">
+                  <span className={`q-pill${it.short ? " short" : ""}`}>{t("queueMissing", { n: it.missing })}</span>
+                  <small>{t("queueBuilt", { b: it.built, r: it.recommended })}</small>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {all.length > shown.length && <p className="queue-more">{t("queueMore", { n: all.length - shown.length })}</p>}
+    </section>
   );
 }
 
