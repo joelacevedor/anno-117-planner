@@ -12,6 +12,7 @@ import { nice } from "../i18n";
 import { useApp } from "./context";
 import { ProductIcon, RegionGlyph } from "./Emblems";
 import { FilterTabs, Segmented, ViewTabs, Num } from "./parts";
+import { HBars } from "./Charts";
 import { GrowthView } from "./GrowthView";
 
 const BASE = import.meta.env.BASE_URL;
@@ -374,6 +375,14 @@ export function EmpireView({ onRegion }: { onRegion?: (r: Region) => void }) {
           <button type="button" className={`dash-tile${empire.shortRoutes ? " warn" : " ok"}`} onClick={() => openTrade("short")}><span>{t("statShortRoutes")}</span><b><Num value={empire.shortRoutes} /></b><small>{t("routesOfN", { n: routes.length })}</small></button>
         </section>
         {total.estimated && total.real > 0 && <p className="fine">{t("popMixedNote", { r: int(total.real) })}</p>}
+        {islands.length > 1 && (
+          <section className="chart-card" aria-labelledby="ep-t">
+            <h2 id="ep-t" className="chart-t">{t("chartEmpirePop")}</h2>
+            <HBars label={t("chartEmpirePop")} fmt={int}
+              rows={islands.map((i) => ({ key: i.id, name: i.name, value: islandPop(i, state.dlcs).residents, group: i.region.toLowerCase() })).filter((r) => r.value > 0).sort((a, b) => b.value - a.value)} />
+            <p className="hb-legend">{[...new Set(islands.map((i) => i.region))].map((r) => <span key={r}><i className={`hb-bar ${r.toLowerCase()}`} aria-hidden="true" />{regionName(r, lang)}</span>)}</p>
+          </section>
+        )}
         </div>
         <div className="emp-side">
 

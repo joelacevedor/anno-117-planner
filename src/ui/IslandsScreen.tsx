@@ -11,6 +11,7 @@ import { Icon } from "./Icons";
 import { NILE_SEASONS } from "../core/nile";
 import { newIsland, type Island, type State } from "../core/state";
 import { useApp, type IslandView } from "./context";
+import { Ring } from "./Charts";
 import { CoverBar, FilterTabs, RegionChip, Segmented, UiIcon, Num } from "./parts";
 import { ProductIcon, RegionGlyph } from "./Emblems";
 import { EmpireView, RegionView } from "./EconomyViews";
@@ -57,6 +58,7 @@ function IslandDashboard() {
   const managed = rates.filter((r) => r.state !== "spare");
   const accepted = rates.filter((r) => r.state === "short" && r.accepted).length;
   const missing = plan.toBuild.reduce((a, x) => a + x.count, 0);
+  const builtAll = plan.rows.reduce((a, r) => a + r.built, 0);
   const goals = new Set([...Object.keys(island.goals).filter((k) => island.goals[k] > 0), ...Object.keys(island.targets ?? {})]).size;
   const routes = useMemo(() => tradeRoutes(world.flows).filter((r) => r.a === island.id || r.b === island.id), [world.flows, island.id]);
   const routeShort = routes.filter((r) => routeTransport(r, state.ships).status === "short").length;
@@ -169,11 +171,36 @@ function IslandDashboard() {
         </button>
       </section>
 
-      {cover.total > 0 && (
-        <button type="button" className="card dash-supply" onClick={() => go({ tab: "houses" })}>
-          <span className="ds-top"><b>{t("dashSupply")}</b><span>{cover.covered}/{cover.total} ({Math.round(pct * 100)} %)</span></span>
-          <CoverBar value={pct} tone={pct >= 1 ? "ok" : "short"} />
-        </button>
+      {(managed.length > 0 || cover.total > 0 || builtAll > 0) && (
+        <section className="chart-card isle-health" aria-labelledby="ih-t">
+          <h2 id="ih-t" className="chart-t">{t("chartIsleHealth")}</h2>
+          <div className="ring-row">
+            {managed.length > 0 && (
+              <button type="button" className="ring-cell" onClick={() => go({ tab: "chains" })}>
+                <Ring size={84} stroke={9} value={(managed.length - short.length) / managed.length} tone={short.length ? "short" : "ok"} label={t("chartRingChainsSub", { c: managed.length - short.length, n: managed.length })}>
+                  <b><Num value={Math.round(((managed.length - short.length) / managed.length) * 100)} /><small> %</small></b>
+                </Ring>
+                <b>{t("chartRingChains")}</b><small>{t("chartRingChainsSub", { c: managed.length - short.length, n: managed.length })}</small>
+              </button>
+            )}
+            {cover.total > 0 && (
+              <button type="button" className="ring-cell" onClick={() => go({ tab: "houses" })}>
+                <Ring size={84} stroke={9} value={pct} tone={pct >= 1 ? "ok" : "short"} label={t("chartRingNeedsSub", { c: cover.covered, n: cover.total })}>
+                  <b><Num value={Math.round(pct * 100)} /><small> %</small></b>
+                </Ring>
+                <b>{t("chartRingNeeds")}</b><small>{t("chartRingNeedsSub", { c: cover.covered, n: cover.total })}</small>
+              </button>
+            )}
+            {builtAll > 0 && (
+              <button type="button" className="ring-cell" onClick={() => go({ tab: "build" })}>
+                <Ring size={84} stroke={9} value={builtAll / (builtAll + missing)} tone={missing ? "warn" : "ok"} label={t("chartRingPlanSub", { c: builtAll, n: builtAll + missing })}>
+                  <b><Num value={Math.round((builtAll / (builtAll + missing)) * 100)} /><small> %</small></b>
+                </Ring>
+                <b>{t("chartRingPlan")}</b><small>{t("chartRingPlanSub", { c: builtAll, n: builtAll + missing })}</small>
+              </button>
+            )}
+          </div>
+        </section>
       )}
 
       <section className="dash-quad" aria-label={t("dashQuick")}>

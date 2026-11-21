@@ -61,3 +61,19 @@ export function SplitBars({ rows, left, right, fmt, label }: {
     </div>
   );
 }
+
+/** Barras horizontales ordenadas, cada una con su nombre, su cifra y un color de grupo. */
+export function HBars({ rows, label, fmt }: { rows: { key: string; name: string; value: number; group?: string }[]; label: string; fmt: (n: number) => string }) {
+  const max = Math.max(1e-9, ...rows.map((r) => r.value));
+  return (
+    <ul className="hbars" aria-label={label}>
+      {rows.map((r, i) => (
+        <li key={r.key} style={{ ["--i" as string]: i }}>
+          <span className="hb-name">{r.name}</span>
+          <span className="hb-track" aria-hidden="true"><span className={`hb-bar ${r.group ?? ""}`} style={{ width: `${Math.max(1, (r.value / max) * 100)}%` }} /></span>
+          <b className="hb-v">{fmt(r.value)}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}

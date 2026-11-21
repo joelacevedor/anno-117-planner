@@ -2119,3 +2119,34 @@ b, strong { font-weight: 700; }
   :root:not([data-motion="reduce"]) .split-bar.in { transform-origin: left center; animation: growX 800ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(250ms + var(--i, 0) * 60ms); }
 }
 @keyframes ringIn { from { stroke-dashoffset: var(--c); } }
+
+/* Salud de la isla: tres anillos que llevan a su pestaña */
+.ring-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.ring-cell { display: grid; justify-items: center; gap: 3px; padding: 8px 4px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: center; transition: background-color var(--micro), transform var(--press); }
+.ring-cell:hover { background: var(--surface-2); }
+.ring-cell:active { transform: scale(.98); }
+.ring-cell > b { font-size: 14.5px; margin-top: 6px; }
+.ring-cell > small { font-size: 12.5px; color: var(--muted); }
+.ring-cell .ring-c b { font-size: 20px; }
+.ring-cell .ring-c b small { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+/* Barras horizontales (Imperio) */
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.hbars li { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.hb-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-track { height: 12px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.hb-bar { display: block; height: 100%; border-radius: 3px; background: var(--s2); }
+.hb-bar.latium { background: var(--latium); }
+.hb-bar.albion { background: var(--albion); }
+.hb-bar.aegyptus { background: var(--aegyptus); }
+.hb-v { font-variant-numeric: tabular-nums; min-width: 48px; text-align: right; }
+:root[data-theme="light"] .hb-bar.latium { background: #D19A2A; }
+:root[data-theme="light"] .hb-bar.albion { background: #4E9C86; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .hb-bar { transform-origin: left center; animation: growX 800ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(150ms + var(--i, 0) * 55ms); }
+}
+.ring-row { align-items: start; }
+.ring-cell { align-content: start; }
+.hb-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.hb-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.hb-legend i { width: 10px; height: 10px; border-radius: 3px; animation: none !important; }
