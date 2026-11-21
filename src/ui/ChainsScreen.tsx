@@ -100,7 +100,14 @@ export function ChainsScreen({ selected, onSelect }: { selected?: string; onSele
             <ChipFilter<Category> label={t("filterCategories")} allText={t("filterAllCats")} value={cats} onChange={setCats}
               options={categoryOrder.filter((c) => catCounts[c] > 0).map((c) => ({ v: c, text: categoryName[c][lang], n: catCounts[c] }))} />
           )}
-          {listed.length ? <ul className="rate-list">{listed.map(row)}</ul>
+          {listed.length ? (tab === "all" && listed.some(isShort) && listed.some((r) => !isShort(r)) ? (
+            <>
+              <h2 className="rate-group short"><span>{t("filterShort")}</span><span>{listed.filter(isShort).length}</span></h2>
+              <ul className="rate-list">{listed.filter(isShort).map(row)}</ul>
+              <h2 className="rate-group"><span>{t("filterCovered")}</span><span>{listed.filter((r) => !isShort(r)).length}</span></h2>
+              <ul className="rate-list">{listed.filter((r) => !isShort(r)).map(row)}</ul>
+            </>
+          ) : <ul className="rate-list">{listed.map(row)}</ul>)
             : <p className="fine empty-line">{tab === "short" && !query && !cats.length ? t("noShortChains") : t("noResults")}</p>}
         </>
       ) : (
