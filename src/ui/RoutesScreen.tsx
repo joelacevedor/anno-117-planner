@@ -4,6 +4,7 @@ import { perFinal } from "../core/plan";
 import { mergeFlows, routeGaps, tradeRoutes, type MergedFlow, type RouteGap } from "../core/routes";
 import { nice } from "../i18n";
 import { useApp, type RouteIntent } from "./context";
+import { SplitBars } from "./Charts";
 import { proposeParts, routeTransport } from "../core/economy";
 import { sourcesOf } from "../core/supply";
 import { Icon } from "./Icons";
@@ -66,6 +67,15 @@ export function RoutesScreen({ intent, focus: focusRoute }: { intent?: RouteInte
     <span className={`who${mine(id) ? "" : " friend"}`} title={state.mode === "versus" ? byId[id]?.owner : undefined} aria-hidden="true" />
   );
   const total = world.flows.reduce((s, f) => s + f.rate, 0);
+  const flowRows = useMemo(() => {
+    const m = new Map<string, { a: number; b: number }>();
+    for (const f of world.flows) {
+      if (f.from === f.to || !(f.rate > 0)) continue;
+      const o = m.get(f.from) ?? { a: 0, b: 0 }; o.a += f.rate; m.set(f.from, o);
+      const d = m.get(f.to) ?? { a: 0, b: 0 }; d.b += f.rate; m.set(f.to, d);
+    }
+    return [...m].map(([id, v]) => ({ key: id, name: byId[id]?.name ?? "?", ...v })).sort((x, y) => (y.a + y.b) - (x.a + x.b));
+  }, [world.flows, byId]);
 
   const pickView = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* opcional */ } };
   const toggle = (key: string) => setOpened((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
@@ -297,6 +307,12 @@ export function RoutesScreen({ intent, focus: focusRoute }: { intent?: RouteInte
       </ul>
       <header className="routes-head">
         <p className="fine">{t("movingTotal", { x: nice(Math.round(total * 10) / 10, lang) })}</p>
+        {flowRows.length > 1 && (
+          <section className="chart-card" aria-labelledby="flowc-t">
+            <h2 id="flowc-t" className="chart-t">{t("chartFlowsTitle")}</h2>
+            <SplitBars rows={flowRows} left={t("chartSends")} right={t("chartGets")} fmt={rate} label={t("chartFlowsTitle")} />
+          </section>
+        )}
         <label className="ship-cap">
           <Icon name="routes" size={20} />
           <span>{t("shipCapacity")}</span>

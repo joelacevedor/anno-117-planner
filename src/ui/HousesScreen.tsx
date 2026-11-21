@@ -9,6 +9,7 @@ import { useApp } from "./context";
 import { sumPop } from "./stats";
 import { Glyph } from "./Glyph";
 import { Portrait, ProductIcon, WorkerGlyph } from "./Emblems";
+import { Ring, StackBar } from "./Charts";
 import { FilterTabs, NumberField, PageHero, Segmented, Stepper, UiIcon, ViewTabs, Num } from "./parts";
 
 type View = "pop" | "needs" | "levels" | "config";
@@ -185,6 +186,23 @@ export function HousesScreen() {
           <div className={`stat-tile ${cover.covered < cover.total ? "warn" : "ok"}`}><span>{t("statNeedsCovered")}</span><b><Num value={cover.covered} />/{cover.total}</b><small>{t("statInPlan")}</small></div>
           <div className="stat-tile"><span>{t("statOffPlan")}</span><b><Num value={offN} /></b><small>{t("statNeeds")}</small></div>
         </div>
+      )}
+
+      {totalHouses > 0 && (
+        <section className="chart-card pop-chart" aria-labelledby="popc-t">
+          <h2 id="popc-t" className="chart-t">{t("chartPopTitle")}</h2>
+          <div className="pop-chart-body">
+            {cover.total > 0 && (
+              <Ring value={cover.covered / cover.total} tone={cover.covered < cover.total ? "short" : "ok"} label={t("chartNeedsRing", { c: cover.covered, n: cover.total })}>
+                <b><Num value={cover.covered} />/{cover.total}</b><small>{t("chartNeedsShort")}</small>
+              </Ring>
+            )}
+            <div className="pop-chart-levels">
+              <h3 className="chart-sub">{t("chartPopLevels")}</h3>
+              <StackBar label={t("chartPopLevels")} parts={inhabited.map((l) => ({ key: l.id, name: l.name[lang], value: res(island, l.id), text: fmt(res(island, l.id)) }))} />
+            </div>
+          </div>
+        </section>
       )}
 
       <div className="houses-cols">

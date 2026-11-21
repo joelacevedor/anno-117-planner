@@ -1,6 +1,13 @@
 import type { Lang } from "./data/catalog";
 
 const es = {
+  chartPopTitle: "Población y necesidades",
+  chartPopLevels: "Residentes por nivel",
+  chartNeedsRing: "{c} de {n} necesidades cubiertas",
+  chartNeedsShort: "cubiertas",
+  chartFlowsTitle: "Lo que envía y recibe cada isla",
+  chartSends: "Envía",
+  chartGets: "Recibe",
   buildProgress: "Plan construido",
   buildProgressOf: "{b} de {n} edificios",
   sumShortTitle: "Cadenas que no llegan",
@@ -880,6 +887,13 @@ const es = {
 type Key = keyof typeof es;
 
 const en: Record<Key, string> = {
+  chartPopTitle: "Population and needs",
+  chartPopLevels: "Residents by level",
+  chartNeedsRing: "{c} of {n} needs covered",
+  chartNeedsShort: "covered",
+  chartFlowsTitle: "What each island sends and receives",
+  chartSends: "Sends",
+  chartGets: "Receives",
   buildProgress: "Plan built",
   buildProgressOf: "{b} of {n} buildings",
   sumShortTitle: "Chains falling short",
