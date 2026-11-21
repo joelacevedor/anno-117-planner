@@ -12,7 +12,7 @@ import { nice } from "../i18n";
 import { useApp } from "./context";
 import { ProductIcon, RegionGlyph } from "./Emblems";
 import { FilterTabs, Segmented, ViewTabs, Num } from "./parts";
-import { HBars } from "./Charts";
+import { DivBars, HBars } from "./Charts";
 import { GrowthView } from "./GrowthView";
 
 const BASE = import.meta.env.BASE_URL;
@@ -58,6 +58,18 @@ export function RegionView({ initial }: { initial?: Region }) {
   const count = (f: Filter) => sum.products.filter((p) => p.status === f).length;
   const LIMIT = 8;
   const shown = all || q || filter !== "all" ? list : list.slice(0, LIMIT);
+  const flowMax = Math.max(sum.produce, sum.consume, 1e-9);
+  const netRows = useMemo(() => {
+    const neg = sum.products.filter((p) => p.net < -0.05).sort((a, b) => a.net - b.net).slice(0, 5);
+    const pos = sum.products.filter((p) => p.net > 0.05).sort((a, b) => b.net - a.net).slice(0, 5);
+    return [...neg, ...pos].map((p) => ({ key: p.product, name: productName(p.product)[lang], value: p.net, icon: <ProductIcon product={p.product} size={18} /> }));
+  }, [sum, lang]);
+  const pickProduct = (id: string) => {
+    const p = sum.products.find((x) => x.product === id);
+    if (!p) return;
+    setQuery(""); setFilter(p.status); setOpen(id);
+    requestAnimationFrame(() => document.querySelector(".reg-prod")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const openIsland = (id: string, tab: "build" | "chains", product?: string) => {
     const isl = islands.find((i) => i.id === id);
     if (!isl) return;
@@ -85,16 +97,16 @@ export function RegionView({ initial }: { initial?: Region }) {
         </header>
         {info && <p className="fine econ-info">{t("regionInfoText")}</p>}
         <ul className="stat-row">
-          <li><Ico name="islands" /><b>{sum.islands.length}</b><span>{t("statIslands")}</span></li>
-          <li className="down"><Ico name="down" /><b>{sum.deficit}</b><span>{t("statDeficit")}</span></li>
-          <li className="up"><Ico name="up" /><b>{sum.surplus}</b><span>{t("statSurplus")}</span></li>
-          <li className="muted"><Ico name="temple" /><b>{sum.estimated}</b><span>{t("statEstimated")}</span></li>
+          <li><Ico name="islands" /><b><Num value={sum.islands.length} /></b><span>{t("statIslands")}</span></li>
+          <li className="down"><Ico name="down" /><b><Num value={sum.deficit} /></b><span>{t("statDeficit")}</span></li>
+          <li className="up"><Ico name="up" /><b><Num value={sum.surplus} /></b><span>{t("statSurplus")}</span></li>
+          <li className="muted"><Ico name="temple" /><b><Num value={sum.estimated} /></b><span>{t("statEstimated")}</span></li>
         </ul>
         <p className="flow-guide">{t("flowGuide")}</p>
         <ul className="flow-row">
-          <li><span><Ico name="factory" size={16} />{t("statProduce")}</span><b>{fmt(sum.produce)}</b></li>
-          <li><span><Ico name="people" size={16} />{t("statConsume")}</span><b>{fmt(sum.consume)}</b></li>
-          <li className={sum.net < -0.1 ? "down" : sum.net > 0.1 ? "up" : ""}><span><Ico name="scale" size={16} />{t("statBalance")}</span><b>{sum.net > 0.05 ? "+" : sum.net < -0.05 ? "−" : ""}{fmt(Math.abs(sum.net))}</b></li>
+          <li><span><Ico name="factory" size={16} />{t("statProduce")}</span><b><Num value={sum.produce} format={fmt} /></b><i className="fr-bar" style={{ ["--w" as string]: `${(sum.produce / flowMax) * 100}%` }} aria-hidden="true" /></li>
+          <li><span><Ico name="people" size={16} />{t("statConsume")}</span><b><Num value={sum.consume} format={fmt} /></b><i className="fr-bar" style={{ ["--w" as string]: `${(sum.consume / flowMax) * 100}%` }} aria-hidden="true" /></li>
+          <li className={sum.net < -0.1 ? "down" : sum.net > 0.1 ? "up" : ""}><span><Ico name="scale" size={16} />{t("statBalance")}</span><b>{sum.net > 0.05 ? "+" : sum.net < -0.05 ? "−" : ""}<Num value={Math.abs(sum.net)} format={fmt} /></b></li>
         </ul>
         <p className="fine flow-note">
           {sum.importIn > 0.05 || sum.exportOut > 0.05
@@ -102,6 +114,15 @@ export function RegionView({ initial }: { initial?: Region }) {
             : t("flowUnit")}
         </p>
       </section>
+
+      {netRows.length > 0 && (
+        <section className="chart-card reg-net" aria-labelledby="reg-net">
+          <h2 id="reg-net" className="chart-t">{t("chartRegionNet")}</h2>
+          <p className="fine reg-net-sub">{t("chartRegionNetSub")}</p>
+          <div className="div-legend" aria-hidden="true"><span className="neg"><i />{t("chartShort")}</span><span className="pos">{t("chartExtra")}<i /></span></div>
+          <DivBars rows={netRows} label={t("chartRegionNet")} fmt={fmt} onPick={pickProduct} />
+        </section>
+      )}
 
       <section className="card econ-card reg-isl" aria-labelledby="reg-isl">
         <header className="econ-head">

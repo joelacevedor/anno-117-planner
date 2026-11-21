@@ -77,3 +77,29 @@ export function HBars({ rows, label, fmt }: { rows: { key: string; name: string;
     </ul>
   );
 }
+
+/** Barras divergentes desde un eje central: a la izquierda lo que falta, a la derecha lo que sobra. */
+export function DivBars({ rows, label, fmt, onPick }: {
+  rows: { key: string; name: string; value: number; icon?: ReactNode }[]; label: string; fmt: (n: number) => string; onPick?: (key: string) => void;
+}) {
+  const max = Math.max(1e-9, ...rows.map((r) => Math.abs(r.value)));
+  return (
+    <ul className="divbars" aria-label={label}>
+      {rows.map((r, i) => {
+        const neg = r.value < 0;
+        const w = `${Math.max(2, (Math.abs(r.value) / max) * 76)}%`;
+        const text = `${neg ? "−" : "+"}${fmt(Math.abs(r.value))}`;
+        return (
+          <li key={r.key} style={{ ["--i" as string]: i }}>
+            <button type="button" className="db-row" onClick={onPick ? () => onPick(r.key) : undefined} disabled={!onPick}>
+              <span className="db-name">{r.icon}<span>{r.name}</span></span>
+              <span className="db-side neg" aria-hidden="true">{neg && <span className="db-track"><small>{text}</small><span className="db-bar neg" style={{ width: w }} /></span>}</span>
+              <span className="db-side pos" aria-hidden="true">{!neg && <span className="db-track"><span className="db-bar pos" style={{ width: w }} /><small>{text}</small></span>}</span>
+              <span className="sr">{`${r.name}: ${text}`}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

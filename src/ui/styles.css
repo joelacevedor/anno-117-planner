@@ -2065,7 +2065,7 @@ b, strong { font-weight: 700; }
   :root:not([data-motion="reduce"]) .queue-item { animation: rise var(--enter) both; animation-delay: calc(180ms + var(--i, 0) * 70ms); }
   :root:not([data-motion="reduce"]) .rate-list > li { animation: rise var(--enter) both; animation-delay: calc(var(--i, 0) * 30ms); }
 }
-.stat-tile b .num, .stat-tile b .num > span, .dash-tile b .num, .dash-tile b .num > span, .num > span { font: inherit !important; color: inherit !important; letter-spacing: inherit !important; text-transform: none !important; display: inline !important; margin: 0 !important; padding: 0 !important; }
+b > .num, .stat-tile b .num, .stat-tile b .num > span, .dash-tile b .num, .dash-tile b .num > span, .num > span { font: inherit !important; color: inherit !important; letter-spacing: inherit !important; text-transform: none !important; display: inline !important; margin: 0 !important; padding: 0 !important; }
 
 /* ══ Gráficos ══════════════════════════════════════════════════════════════════════════════ */
 :root { --s0: #F0D9A6; --s1: #E8B04F; --s2: #C9853A; --s3: #A2582C; --s4: #7A3A22; --s5: #4E2418; --out: #E8B04F; --in: #86BF92; }
@@ -2150,3 +2150,37 @@ b, strong { font-weight: 700; }
 .hb-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .hb-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .hb-legend i { width: 10px; height: 10px; border-radius: 3px; animation: none !important; }
+
+/* ---------- Región: barras divergentes (faltan / sobran) ---------- */
+.divbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.db-row { width: 100%; display: grid; grid-template-columns: minmax(96px, 34%) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0; padding: 4px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+.db-row:disabled { cursor: default; }
+.db-row:not(:disabled):hover { background: var(--surface-2); }
+.db-name { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0; padding-right: 8px; }
+.db-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-side { display: flex; align-items: center; gap: 6px; height: 14px; min-width: 0; }
+.db-side.neg { border-right: 2px solid var(--line); }
+.db-side.neg small { text-align: right; }
+.db-side.pos { justify-content: flex-start; }
+.db-side small { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.db-track { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 14px; }
+.db-side.neg .db-track { justify-content: flex-end; }
+.db-bar { display: block; height: 12px; flex: none; }
+.db-bar.neg { background: var(--danger); border-radius: 3px 0 0 3px; }
+.db-bar.pos { background: var(--in); border-radius: 0 3px 3px 0; }
+.div-legend { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 0 0 8px; padding-left: 34%; }
+.div-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.div-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.div-legend .neg i { background: var(--danger); }
+.div-legend .pos i { background: var(--in); }
+.flow-row li { position: relative; }
+.flow-row .fr-bar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--hi); width: var(--w, 0%); }
+.flow-row li:nth-child(2) .fr-bar { background: var(--out); }
+.flow-row li:nth-child(3) .fr-bar { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .db-bar.neg { transform-origin: right center; animation: growX 750ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(150ms + var(--i, 0) * 50ms); }
+  :root:not([data-motion="reduce"]) .db-bar.pos { transform-origin: left center; animation: growX 750ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(150ms + var(--i, 0) * 50ms); }
+  :root:not([data-motion="reduce"]) .flow-row .fr-bar { transform-origin: left center; animation: growX 900ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: 200ms; }
+}
+.reg-net-sub { margin: -4px 0 10px; }
+[data-theme="light"] .filter-tabs button[aria-checked="true"] .ft-n.danger { background: var(--danger); color: #fff; }
