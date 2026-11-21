@@ -137,8 +137,15 @@ function ShortSummary({ rates, shortN }: { rates: ChainRate[]; shortN: number })
   const missing = new Map<string, number>();
   for (const r of rates) for (const b of r.buildings) if (b.missing > 0) missing.set(b.id, b.missing);
   const toBuild = [...missing.values()].reduce((a, b) => a + b, 0);
-  const bars = rates.filter((r) => r.state !== "spare").sort((a, b) => a.coverage - b.coverage);
-  const top = 1.25;
+  // Cadenas agrupadas por cobertura: siempre cuatro columnas, haya 5 cadenas o 500.
+  const counted = rates.filter((r) => r.state !== "spare");
+  const buckets = [
+    { key: "b0", label: "0 %", tone: "short", n: counted.filter((r) => r.coverage < 0.005).length },
+    { key: "b1", label: "1–49 %", tone: "short", n: counted.filter((r) => r.coverage >= 0.005 && r.coverage < 0.5).length },
+    { key: "b2", label: "50–99 %", tone: "low", n: counted.filter((r) => r.coverage >= 0.5 && r.coverage < 0.995).length },
+    { key: "b3", label: "100 %", tone: "ok", n: counted.filter((r) => r.coverage >= 0.995).length },
+  ];
+  const peak = Math.max(1, ...buckets.map((b) => b.n));
   return (
     <section className={`sum-card${shortN ? "" : " all-ok"}`} aria-labelledby="sum-t">
       <div className="sum-head">
@@ -150,12 +157,14 @@ function ShortSummary({ rates, shortN }: { rates: ChainRate[]; shortN: number })
           <span className="sum-of">{t("sumShortOf", { n: rates.length })}</span>
           <span className={`sum-chip${toBuild ? " warn" : ""}`}>{toBuild ? t(toBuild === 1 ? "sumBuild1" : "sumBuild", { n: toBuild }) : t("sumNone")}</span>
         </div>
-        {bars.length > 1 && (
-          <div className="sum-chart" role="img" aria-label={t("sumChart")}>
-            <span className="sum-full" style={{ bottom: `${(1 / top) * 100}%` }}><i>{t("sumFull")}</i></span>
-            {bars.map((r, i) => (
-              <span key={r.chainId} className={`sum-bar ${isShort(r) ? "short" : r.state}`} title={`${chainById[r.chainId].product[lang]} · ${Math.round(r.coverage * 100)} %`}
-                style={{ height: `${Math.max(4, (Math.min(r.coverage, top) / top) * 100)}%`, ["--i" as string]: i }} />
+        {counted.length > 1 && (
+          <div className="sum-hist" role="img" aria-label={`${t("sumChart")}: ${buckets.map((b) => `${b.label} ${b.n}`).join(", ")}`}>
+            {buckets.map((b, i) => (
+              <div key={b.key} className={`sh-col ${b.tone}${b.n ? "" : " is-empty"}`} style={{ ["--i" as string]: i }} aria-hidden="true">
+                <b className="sh-n"><Num value={b.n} ms={700} /></b>
+                <span className="sh-track"><span className="sh-bar" style={{ height: `${b.n ? Math.max(6, (b.n / peak) * 100) : 0}%` }} /></span>
+                <small className="sh-l">{b.label}</small>
+              </div>
             ))}
           </div>
         )}

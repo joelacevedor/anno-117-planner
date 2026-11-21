@@ -2184,3 +2184,19 @@ b > .num, .stat-tile b .num, .stat-tile b .num > span, .dash-tile b .num, .dash-
 }
 .reg-net-sub { margin: -4px 0 10px; }
 [data-theme="light"] .filter-tabs button[aria-checked="true"] .ft-n.danger { background: var(--danger); color: #fff; }
+
+/* ---------- Resumen de cadenas: histograma de cobertura (ancho fijo, sin desbordes) ---------- */
+.sum-card .sum-body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 20px; }
+.sum-card .sum-figure { flex: 0 1 auto; }
+.sum-hist { flex: 1 1 220px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: end; min-width: 0; }
+.sh-col { display: grid; grid-template-rows: auto 84px auto; justify-items: center; gap: 4px; min-width: 0; }
+.sh-n { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ivory); }
+.sh-col.is-empty .sh-n { color: var(--muted); font-weight: 500; }
+.sh-track { width: 100%; max-width: 44px; height: 100%; display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.sh-bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--danger); }
+.sh-col.low .sh-bar { background: color-mix(in srgb, var(--danger) 45%, var(--warn)); }
+.sh-col.ok .sh-bar { background: color-mix(in srgb, var(--ok) 80%, var(--surface)); }
+.sh-l { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .sh-bar { transform-origin: bottom center; animation: growY 700ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(150ms + var(--i, 0) * 90ms); }
+}
