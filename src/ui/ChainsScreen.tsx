@@ -93,7 +93,7 @@ export function ChainsScreen({ selected, onSelect }: { selected?: string; onSele
       {rates.length > 0 ? (
         <>
           <div className="dash-pair">
-            <ShortSummary rates={rates} shortN={shortN} />
+            <ShortSummary rates={rates} shortN={shortN} onOpen={(id) => (onSelect ? onSelect(id) : go({ tab: "chains", chain: id }))} />
             <BuildQueue rates={rates} onOpen={(id) => (onSelect ? onSelect(id) : go({ tab: "chains", chain: id }))} />
           </div>
           <FilterTabs<Tab> label={t("chainsFilter")} value={tab} onChange={setTab}
@@ -132,7 +132,7 @@ export function ChainsScreen({ selected, onSelect }: { selected?: string; onSele
 }
 
 /** Resumen de la isla: cuántas cadenas no llegan, cuánto falta construir y la cobertura de todas. */
-function ShortSummary({ rates, shortN }: { rates: ChainRate[]; shortN: number }) {
+function ShortSummary({ rates, shortN, onOpen }: { rates: ChainRate[]; shortN: number; onOpen: (chainId: string) => void }) {
   const { t, lang } = useApp();
   const missing = new Map<string, number>();
   for (const r of rates) for (const b of r.buildings) if (b.missing > 0) missing.set(b.id, b.missing);
@@ -146,6 +146,9 @@ function ShortSummary({ rates, shortN }: { rates: ChainRate[]; shortN: number })
     { key: "b3", label: "100 %", tone: "ok", n: counted.filter((r) => r.coverage >= 0.995).length },
   ];
   const peak = Math.max(1, ...buckets.map((b) => b.n));
+  // En escritorio: una barra por cadena, de menos a más cobertura, a todo el ancho de la tarjeta.
+  const bars = [...counted].sort((a, b) => a.coverage - b.coverage);
+  const top = 1.25;
   return (
     <section className={`sum-card${shortN ? "" : " all-ok"}`} aria-labelledby="sum-t">
       <div className="sum-head">
@@ -166,6 +169,19 @@ function ShortSummary({ rates, shortN }: { rates: ChainRate[]; shortN: number })
                 <small className="sh-l">{b.label}</small>
               </div>
             ))}
+          </div>
+        )}
+        {bars.length > 1 && (
+          <div className="sum-chart" role="group" aria-label={t("sumChartEach")}>
+            <span className="sum-full" style={{ bottom: `${(1 / top) * 100}%` }} aria-hidden="true"><i>{t("sumFull")}</i></span>
+            {bars.map((r, i) => {
+              const name = `${chainById[r.chainId].product[lang]} · ${Math.round(r.coverage * 100)} %`;
+              const tone = r.coverage >= 0.995 ? "ok" : r.coverage >= 0.5 ? "low" : "short";
+              return (
+                <button type="button" key={r.chainId} className={`sum-bar ${tone}`} title={name} aria-label={name} onClick={() => onOpen(r.chainId)}
+                  style={{ height: `${Math.max(3, (Math.min(r.coverage, top) / top) * 100)}%`, ["--i" as string]: Math.min(i, 60) }} />
+              );
+            })}
           </div>
         )}
       </div>

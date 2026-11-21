@@ -2200,3 +2200,16 @@ b > .num, .stat-tile b .num, .stat-tile b .num > span, .dash-tile b .num, .dash-
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduce"]) .sh-bar { transform-origin: bottom center; animation: growY 700ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(150ms + var(--i, 0) * 90ms); }
 }
+
+/* Resumen de cadenas: en el móvil el histograma; en escritorio una barra por cadena a todo el ancho. */
+.sum-card .sum-chart { display: none; }
+@media (min-width: 0px) {
+  .app.wide .sum-card .sum-hist { display: none; }
+  .app.wide .sum-card .sum-chart { display: flex; flex: 1 1 100%; height: 96px; margin-top: 18px; gap: clamp(1px, 0.4vw, 3px); padding-top: 0; align-items: flex-end; min-width: 0; }
+  .app.wide .sum-card .sum-bar { flex: 1 1 0; min-width: 0; max-width: 18px; padding: 0; border: 0; cursor: pointer; border-radius: 2px 2px 0 0; }
+  .app.wide .sum-card .sum-bar.short { background: var(--danger); }
+  .app.wide .sum-card .sum-bar.low { background: color-mix(in srgb, var(--danger) 45%, var(--warn)); }
+  .app.wide .sum-card .sum-bar:hover, .app.wide .sum-card .sum-bar:focus-visible { filter: brightness(1.25); outline: 2px solid var(--ivory); outline-offset: 1px; }
+}
+.app.wide .sum-card .sum-full { z-index: 1; }
+.app.wide .sum-card .sum-full i { right: auto; left: 0; padding: 0 4px 0 0; background: none; }
