@@ -1611,7 +1611,7 @@ button.stat-tile { font: inherit; color: inherit; }
   .app.wide .order-in { max-width: 960px; }
 
   /* Cadenas: lista + detalle (+ edificios en su columna con ≥1500 px) */
-  .chains-split { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .chains-split { display: grid; grid-template-columns: clamp(340px, 34%, 520px) minmax(0, 1fr); gap: 24px; align-items: start; }
   .chains-list-pane {
     position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto;
     padding: 4px 6px 16px 2px; scrollbar-width: thin; overscroll-behavior: contain;
@@ -1736,7 +1736,7 @@ button.stat-tile { font: inherit; color: inherit; }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .build-wide .build-cols { grid-template-columns: minmax(0, 1fr) 300px; }
   .build-wide .btable th:nth-child(2), .build-wide .btable td:nth-child(2) { display: none; }
-  .chains-split { grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); }
+  .chains-split { grid-template-columns: clamp(290px, 34%, 360px) minmax(0, 1fr); }
   .houses-cols, .growth-cols { gap: 16px; }
 }
 
@@ -2205,7 +2205,7 @@ b > .num, .stat-tile b .num, .stat-tile b .num > span, .dash-tile b .num, .dash-
 .sum-card .sum-chart { display: none; }
 @media (min-width: 0px) {
   .app.wide .sum-card .sum-hist { display: none; }
-  .app.wide .sum-card .sum-chart { display: flex; flex: 1 1 100%; height: 96px; margin-top: 18px; gap: clamp(1px, 0.4vw, 3px); padding-top: 0; align-items: flex-end; min-width: 0; }
+  .app.wide .sum-card .sum-chart { display: flex; flex: 1 1 100%; height: 120px; margin-top: 18px; gap: clamp(1px, 0.4vw, 3px); padding-top: 0; align-items: flex-end; min-width: 0; }
   .app.wide .sum-card .sum-bar { flex: 1 1 0; min-width: 0; max-width: 18px; padding: 0; border: 0; cursor: pointer; border-radius: 2px 2px 0 0; }
   .app.wide .sum-card .sum-bar.short { background: var(--danger); }
   .app.wide .sum-card .sum-bar.low { background: color-mix(in srgb, var(--danger) 45%, var(--warn)); }
