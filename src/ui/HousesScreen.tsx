@@ -9,7 +9,7 @@ import { useApp } from "./context";
 import { sumPop } from "./stats";
 import { Glyph } from "./Glyph";
 import { Portrait, ProductIcon, WorkerGlyph } from "./Emblems";
-import { FilterTabs, NumberField, PageHero, Segmented, Stepper, UiIcon, ViewTabs } from "./parts";
+import { FilterTabs, NumberField, PageHero, Segmented, Stepper, UiIcon, ViewTabs, Num } from "./parts";
 
 type View = "pop" | "needs" | "levels" | "config";
 type NeedFilter = "all" | "on" | "off";
@@ -181,9 +181,9 @@ export function HousesScreen() {
 
       {totalHouses > 0 && (
         <div className="stat-tiles">
-          <div className="stat-tile"><span>{t("statResidents")}</span><b>{anyEstimated ? "≈" : ""}{fmt(islandPop)}</b><small>{t("statHousesN", { n: fmt(totalHouses) })}</small></div>
-          <div className={`stat-tile ${cover.covered < cover.total ? "warn" : "ok"}`}><span>{t("statNeedsCovered")}</span><b>{cover.covered}/{cover.total}</b><small>{t("statInPlan")}</small></div>
-          <div className="stat-tile"><span>{t("statOffPlan")}</span><b>{offN}</b><small>{t("statNeeds")}</small></div>
+          <div className="stat-tile"><span>{t("statResidents")}</span><b>{anyEstimated ? "≈" : ""}<Num value={islandPop} format={fmt} /></b><small>{t("statHousesN", { n: fmt(totalHouses) })}</small></div>
+          <div className={`stat-tile ${cover.covered < cover.total ? "warn" : "ok"}`}><span>{t("statNeedsCovered")}</span><b><Num value={cover.covered} />/{cover.total}</b><small>{t("statInPlan")}</small></div>
+          <div className="stat-tile"><span>{t("statOffPlan")}</span><b><Num value={offN} /></b><small>{t("statNeeds")}</small></div>
         </div>
       )}
 

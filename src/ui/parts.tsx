@@ -1,5 +1,5 @@
 import { Icon, type IconName } from "./Icons";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { buildings, regionName } from "../data/catalog";
 import { autoPct, totalPct, weightedPct } from "../core/boosts";
 import { MAX_PARTS, sourcesOf, type Sources } from "../core/supply";
@@ -418,4 +418,26 @@ export function ViewTabs<V extends string>({ value, options, onChange, label }: 
       ))}
     </div>
   );
+}
+
+const calm = () => document.documentElement.dataset.motion === "reduce" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/** Cifra que cuenta hasta su valor al aparecer y al cambiar (sin animación si se reduce el movimiento). */
+export function Num({ value, format = (n) => String(Math.round(n)), ms = 900 }: { value: number; format?: (n: number) => string; ms?: number }) {
+  const [shown, setShown] = useState(() => (calm() ? value : 0));
+  const from = useRef(shown);
+  useEffect(() => {
+    if (calm() || !Number.isFinite(value)) { from.current = value; setShown(value); return; }
+    const start = from.current, t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms);
+      const v = start + (value - start) * (1 - Math.pow(1 - k, 3));
+      from.current = v; setShown(k < 1 ? v : value);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return <span className="num" aria-label={format(value)}><span aria-hidden="true">{format(shown)}</span></span>;
 }

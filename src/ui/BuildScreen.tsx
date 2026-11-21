@@ -5,7 +5,7 @@ import { list, nice } from "../i18n";
 import { useApp } from "./context";
 import { Icon } from "./Icons";
 import { ProductIcon } from "./Emblems";
-import { ChipFilter, FilterTabs, PageHero, SearchBar, SupplyPicker, Tick, UiIcon } from "./parts";
+import { ChipFilter, FilterTabs, PageHero, SearchBar, SupplyPicker, Tick, UiIcon, Num } from "./parts";
 import { totalPct } from "../core/boosts";
 import { isShort, r1 } from "../core/chainRates";
 
@@ -254,12 +254,19 @@ export function BuildScreen() {
           <span>{t("statToBuild")}</span><b><Tick value={totalMissing} /></b><small>{t("statBuildings")}</small>
         </button>
         <button type="button" className={`stat-tile${shortChains ? " danger" : " ok"}`} onClick={() => go({ tab: "chains" })}>
-          <span>{t("statShortChains")}</span><b>{shortChains}</b><small>{t("statOf", { n: rates.filter((r) => r.state !== "spare").length })}</small>
+          <span>{t("statShortChains")}</span><b><Num value={shortChains} /></b><small>{t("statOf", { n: rates.filter((r) => r.state !== "spare").length })}</small>
         </button>
         <button type="button" className="stat-tile" onClick={() => setView("all")}>
-          <span>{t("statBuilt")}</span><b>{totalBuilt}</b><small>{t("statBuildings")}</small>
+          <span>{t("statBuilt")}</span><b><Num value={totalBuilt} /></b><small>{t("statBuildings")}</small>
         </button>
       </div>
+      {totalBuilt + totalMissing > 0 && (
+        <div className="plan-progress">
+          <span className="pp-top"><b>{t("buildProgress")}</b><span><Num value={(totalBuilt / (totalBuilt + totalMissing)) * 100} format={(n) => `${Math.round(n)} %`} /></span></span>
+          <span className="pp-track" aria-hidden="true"><span style={{ width: `${(totalBuilt / (totalBuilt + totalMissing)) * 100}%` }} /></span>
+          <small>{t("buildProgressOf", { b: totalBuilt, n: totalBuilt + totalMissing })}</small>
+        </div>
+      )}
       {plan.toBuild.length === 0 && <p className="all-set">{t("suppliedAll")}</p>}
       {done && <p className="msg" role="status">{done} <button type="button" className="link" onClick={() => setDone(null)}>{t("close")}</button></p>}
 

@@ -1,6 +1,8 @@
 import type { Lang } from "./data/catalog";
 
 const es = {
+  buildProgress: "Plan construido",
+  buildProgressOf: "{b} de {n} edificios",
   sumShortTitle: "Cadenas que no llegan",
   sumShortOf: "de {n} cadenas",
   sumAllOk: "Todas las cadenas llegan",
@@ -878,6 +880,8 @@ const es = {
 type Key = keyof typeof es;
 
 const en: Record<Key, string> = {
+  buildProgress: "Plan built",
+  buildProgressOf: "{b} of {n} buildings",
   sumShortTitle: "Chains falling short",
   sumShortOf: "of {n} chains",
   sumAllOk: "Every chain is covered",

@@ -11,7 +11,7 @@ import { capitalOf, islandPop, sumPop } from "./stats";
 import { nice } from "../i18n";
 import { useApp } from "./context";
 import { ProductIcon, RegionGlyph } from "./Emblems";
-import { FilterTabs, Segmented, ViewTabs } from "./parts";
+import { FilterTabs, Segmented, ViewTabs, Num } from "./parts";
 import { GrowthView } from "./GrowthView";
 
 const BASE = import.meta.env.BASE_URL;
@@ -369,9 +369,9 @@ export function EmpireView({ onRegion }: { onRegion?: (r: Region) => void }) {
         </ul>
 
         <section className="dash-tiles" aria-label={t("empireGlobal")}>
-          <div className="dash-tile"><span>{t("statResidents")}</span><b>{total.estimated && total.residents ? "≈" : ""}{int(total.residents)}</b><small>{t("islandsN", { n: islands.length })}</small></div>
-          <button type="button" className={`dash-tile${empire.recommendations.length ? " warn" : " ok"}`} onClick={() => openTrade()}><span>{t("statPending")}</span><b>{empire.recommendations.length}</b><small>{t("empirePendingSub")}</small></button>
-          <button type="button" className={`dash-tile${empire.shortRoutes ? " warn" : " ok"}`} onClick={() => openTrade("short")}><span>{t("statShortRoutes")}</span><b>{empire.shortRoutes}</b><small>{t("routesOfN", { n: routes.length })}</small></button>
+          <div className="dash-tile"><span>{t("statResidents")}</span><b>{total.estimated && total.residents ? "≈" : ""}<Num value={total.residents} format={int} /></b><small>{t("islandsN", { n: islands.length })}</small></div>
+          <button type="button" className={`dash-tile${empire.recommendations.length ? " warn" : " ok"}`} onClick={() => openTrade()}><span>{t("statPending")}</span><b><Num value={empire.recommendations.length} /></b><small>{t("empirePendingSub")}</small></button>
+          <button type="button" className={`dash-tile${empire.shortRoutes ? " warn" : " ok"}`} onClick={() => openTrade("short")}><span>{t("statShortRoutes")}</span><b><Num value={empire.shortRoutes} /></b><small>{t("routesOfN", { n: routes.length })}</small></button>
         </section>
         {total.estimated && total.real > 0 && <p className="fine">{t("popMixedNote", { r: int(total.real) })}</p>}
         </div>

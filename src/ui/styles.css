@@ -2037,3 +2037,32 @@ b, strong { font-weight: 700; }
   [data-theme="light"] .page-hero, [data-theme="light"] .dash-hero, [data-theme="light"] .chain-hero, [data-theme="light"] .island-hero { margin: 0 0 14px; padding: 4px 0; }
   [data-theme="light"] .btable tr.sel { background: color-mix(in srgb, var(--hi) 30%, var(--surface)); box-shadow: inset 3px 0 0 var(--ivory); }
 }
+
+/* Progreso del plan en Obra */
+.plan-progress { display: grid; gap: 6px; margin: 10px 0 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); }
+.pp-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14.5px; }
+.pp-top > span { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pp-track { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.pp-track span { display: block; height: 100%; border-radius: 4px; background: var(--ok); }
+.plan-progress small { font-size: 13px; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Movimiento: barras que crecen, cifras que cuentan, la cola que entra. Nada si se reduce el movimiento. */
+@keyframes growX { from { transform: scaleX(0); } }
+@keyframes growY { from { transform: scaleY(0); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.85); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .cover-bar span,
+  :root:not([data-motion="reduce"]) .pp-track span,
+  :root:not([data-motion="reduce"]) .brow .bar > span,
+  :root:not([data-motion="reduce"]) .eprod .bars .b {
+    transform-origin: left center; animation: growX 850ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(120ms + var(--i, 0) * 35ms);
+  }
+  :root:not([data-motion="reduce"]) .sum-bar { transform-origin: bottom center; animation: growY 700ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(150ms + var(--i, 0) * 22ms); }
+  :root:not([data-motion="reduce"]) .sum-full { animation: fadeIn 400ms ease-out both 650ms; }
+  :root:not([data-motion="reduce"]) .sum-chip, :root:not([data-motion="reduce"]) .q-pill { animation: popIn 360ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(500ms + var(--i, 0) * 60ms); }
+  :root:not([data-motion="reduce"]) .queue-item { animation: rise var(--enter) both; animation-delay: calc(180ms + var(--i, 0) * 70ms); }
+  :root:not([data-motion="reduce"]) .rate-list > li { animation: rise var(--enter) both; animation-delay: calc(var(--i, 0) * 30ms); }
+}
+.stat-tile b .num, .stat-tile b .num > span, .dash-tile b .num, .dash-tile b .num > span, .num > span { font: inherit !important; color: inherit !important; letter-spacing: inherit !important; text-transform: none !important; display: inline !important; margin: 0 !important; padding: 0 !important; }

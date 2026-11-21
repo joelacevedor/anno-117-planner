@@ -6,7 +6,7 @@ import { list, nice } from "../i18n";
 import { useApp } from "./context";
 import { ProductIcon } from "./Emblems";
 import { InstallCard } from "./Install";
-import { ChipFilter, CoverBar, FilterTabs, PageHero, SearchBar, UiIcon } from "./parts";
+import { ChipFilter, CoverBar, FilterTabs, PageHero, SearchBar, UiIcon, Num } from "./parts";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 type Tab = "all" | "short" | "ok";
@@ -146,16 +146,16 @@ function ShortSummary({ rates, shortN }: { rates: ChainRate[]; shortN: number })
       </div>
       <div className="sum-body">
         <div className="sum-figure">
-          <b className="sum-n">{shortN}</b>
+          <b className="sum-n"><Num value={shortN} /></b>
           <span className="sum-of">{t("sumShortOf", { n: rates.length })}</span>
           <span className={`sum-chip${toBuild ? " warn" : ""}`}>{toBuild ? t(toBuild === 1 ? "sumBuild1" : "sumBuild", { n: toBuild }) : t("sumNone")}</span>
         </div>
         {bars.length > 1 && (
           <div className="sum-chart" role="img" aria-label={t("sumChart")}>
             <span className="sum-full" style={{ bottom: `${(1 / top) * 100}%` }}><i>{t("sumFull")}</i></span>
-            {bars.map((r) => (
+            {bars.map((r, i) => (
               <span key={r.chainId} className={`sum-bar ${isShort(r) ? "short" : r.state}`} title={`${chainById[r.chainId].product[lang]} · ${Math.round(r.coverage * 100)} %`}
-                style={{ height: `${Math.max(4, (Math.min(r.coverage, top) / top) * 100)}%` }} />
+                style={{ height: `${Math.max(4, (Math.min(r.coverage, top) / top) * 100)}%`, ["--i" as string]: i }} />
             ))}
           </div>
         )}
@@ -182,14 +182,14 @@ function BuildQueue({ rates, onOpen }: { rates: ChainRate[]; onOpen: (chainId: s
   return (
     <section className="queue-card" aria-labelledby="queue-t">
       <div className="queue-head">
-        <h2 id="queue-t">{t("queueTitle")} <span className="queue-n">{all.length}</span></h2>
+        <h2 id="queue-t">{t("queueTitle")} <span className="queue-n"><Num value={all.length} ms={600} /></span></h2>
         <button type="button" className="queue-all" onClick={() => go({ tab: "build" })}>{t("queueAll")} <UiIcon name="chev" size={14} /></button>
       </div>
       <ul className="queue-list">
-        {shown.map((it) => {
+        {shown.map((it, i) => {
           const b = buildings[it.id];
           return (
-            <li key={it.id}>
+            <li key={it.id} style={{ ["--i" as string]: i }}>
               <button type="button" className={`queue-item${it.short ? " short" : ""}`} onClick={() => onOpen(it.chains[0])}>
                 <ProductIcon product={b.productId} fallback={b.glyph} size={36} />
                 <span className="queue-main">

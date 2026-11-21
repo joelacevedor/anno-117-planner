@@ -11,7 +11,7 @@ import { Icon } from "./Icons";
 import { NILE_SEASONS } from "../core/nile";
 import { newIsland, type Island, type State } from "../core/state";
 import { useApp, type IslandView } from "./context";
-import { CoverBar, FilterTabs, RegionChip, Segmented, UiIcon } from "./parts";
+import { CoverBar, FilterTabs, RegionChip, Segmented, UiIcon, Num } from "./parts";
 import { ProductIcon, RegionGlyph } from "./Emblems";
 import { EmpireView, RegionView } from "./EconomyViews";
 
@@ -158,14 +158,14 @@ function IslandDashboard() {
       <div className="isle-main">
       <section className="dash-tiles" aria-label={t("viewIsland")}>
         <button type="button" className="dash-tile" onClick={() => go({ tab: "houses" })}>
-          <span>{t("statResidents")}</span><b>{pop.estimated && pop.residents ? "≈" : ""}{fmt(pop.residents)}</b>
+          <span>{t("statResidents")}</span><b>{pop.estimated && pop.residents ? "≈" : ""}<Num value={pop.residents} format={fmt} /></b>
           <small>{pop.residents ? (pop.estimated ? t("popEstimated") : t("popReal")) : t("noHousesYet")}</small>
         </button>
         <button type="button" className="dash-tile" onClick={() => go({ tab: "houses" })}>
-          <span>{t("factHouses")}</span><b>{fmt(pop.houses)}</b><small>{t("dashLevels", { n: Object.values(island.houses).filter((n) => n > 0).length })}</small>
+          <span>{t("factHouses")}</span><b><Num value={pop.houses} format={fmt} /></b><small>{t("dashLevels", { n: Object.values(island.houses).filter((n) => n > 0).length })}</small>
         </button>
         <button type="button" className={`dash-tile ${cover.covered < cover.total ? "warn" : "ok"}`} onClick={() => go({ tab: "houses" })}>
-          <span>{t("statNeedsCovered")}</span><b>{cover.covered}/{cover.total}</b><small>{t("statInPlan")}</small>
+          <span>{t("statNeedsCovered")}</span><b><Num value={cover.covered} />/{cover.total}</b><small>{t("statInPlan")}</small>
         </button>
       </section>
 
