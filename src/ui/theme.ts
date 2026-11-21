@@ -1,7 +1,7 @@
 /** Tema de la pantalla (claro / oscuro / sistema). Preferencia de este dispositivo: no va en la partida. */
 export type Theme = "light" | "dark" | "auto";
 const KEY = "anno117-theme";
-const BG = { light: "#E8E9EC", dark: "#1B1615" };
+const BG = { light: "#F2EBE0", dark: "#1B1615" };
 
 export function readTheme(): Theme {
   try { const v = localStorage.getItem(KEY); return v === "dark" || v === "auto" || v === "light" ? v : "light"; } catch { return "light"; }
